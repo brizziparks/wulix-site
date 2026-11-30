@@ -430,7 +430,7 @@ async def ecc_chat(req: Request, user: str = Depends(verify_auth)):
             raise ValueError("GEMINI_API_KEY absent")
         _genai.configure(api_key=_api_key)
         model = _genai.GenerativeModel(
-            model_name="gemini-2.0-flash-lite",
+            model_name="gemini-3.5-flash-lite",
             system_instruction=system_prompt,
         )
         gemini_history = []
