@@ -1,17 +1,25 @@
 """Outils GitHub pour AISATOU — API REST via GITHUB_TOKEN."""
 import os
+import re
 from urllib.parse import quote
 import requests
+
+_REPO_RE = re.compile(r'^[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+$')
+_STATES  = {"open", "closed", "all"}
+
+
+def _validate_repo(repo: str) -> str | None:
+    return repo if _REPO_RE.match(repo) else None
 
 _TOKEN = os.getenv("GITHUB_TOKEN", "")
 _API   = "https://api.github.com"
 _HDR   = lambda: {"Authorization": f"Bearer {_TOKEN}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
 
 
-def _get(path: str) -> dict | list:
+def _get(path: str, params: dict | None = None) -> dict | list:
     if not _TOKEN:
         return {"error": "GITHUB_TOKEN manquant dans .env"}
-    r = requests.get(f"{_API}{path}", headers=_HDR(), timeout=15)
+    r = requests.get(f"{_API}{path}", headers=_HDR(), params=params, timeout=15)
     return r.json()
 
 
@@ -36,7 +44,10 @@ def list_repos(org: str = "") -> str:
 
 def list_issues(repo: str, state: str = "open") -> str:
     """Liste les issues d'un repo. repo = 'owner/repo'"""
-    data = _get(f"/repos/{repo}/issues?state={state}&per_page=20")
+    if not _validate_repo(repo):
+        return "Format repo invalide (attendu: owner/repo)."
+    safe_state = state if state in _STATES else "open"
+    data = _get(f"/repos/{repo}/issues", params={"state": safe_state, "per_page": 20})
     if isinstance(data, dict):
         return f"Erreur : {data.get('message', data)}"
     lines = [f"#{i['number']} [{i['state']}] {i['title']}" for i in data if 'pull_request' not in i]
@@ -45,6 +56,8 @@ def list_issues(repo: str, state: str = "open") -> str:
 
 def create_issue(repo: str, title: str, body: str = "", labels: list | None = None) -> str:
     """Crée une issue. repo = 'owner/repo'"""
+    if not _validate_repo(repo):
+        return "Format repo invalide (attendu: owner/repo)."
     payload: dict = {"title": title, "body": body}
     if labels:
         payload["labels"] = labels
@@ -56,7 +69,10 @@ def create_issue(repo: str, title: str, body: str = "", labels: list | None = No
 
 def list_prs(repo: str, state: str = "open") -> str:
     """Liste les pull requests d'un repo."""
-    data = _get(f"/repos/{repo}/pulls?state={state}&per_page=20")
+    if not _validate_repo(repo):
+        return "Format repo invalide (attendu: owner/repo)."
+    safe_state = state if state in _STATES else "open"
+    data = _get(f"/repos/{repo}/pulls", params={"state": safe_state, "per_page": 20})
     if isinstance(data, dict):
         return f"Erreur : {data.get('message', data)}"
     lines = [f"#{p['number']} {p['title']} ({p['head']['ref']} → {p['base']['ref']})" for p in data]
@@ -66,10 +82,13 @@ def list_prs(repo: str, state: str = "open") -> str:
 def get_file(repo: str, path: str, branch: str = "") -> str:
     """Lit le contenu d'un fichier dans un repo (retourne le texte décodé)."""
     import base64
-    url = f"/repos/{repo}/contents/{path}"
+    if not _validate_repo(repo):
+        return "Format repo invalide (attendu: owner/repo)."
+    safe_path = "/".join(quote(seg, safe="") for seg in path.lstrip("/").split("/"))
+    params: dict = {}
     if branch:
-        url += f"?ref={branch}"
-    data = _get(url)
+        params["ref"] = branch
+    data = _get(f"/repos/{repo}/contents/{safe_path}", params=params)
     if isinstance(data, dict) and data.get("encoding") == "base64":
         return base64.b64decode(data["content"]).decode("utf-8", errors="replace")
     if isinstance(data, dict):

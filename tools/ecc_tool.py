@@ -106,12 +106,20 @@ for _a in ECC_AGENTS:
     _a["model"]  = "gemini"
 
 
+_VALID_IDS = {a["id"] for a in ECC_AGENTS}
+
+
 def get_agent_system_prompt(agent_id: str) -> str:
     """Lit le system prompt de l'agent depuis son .md ECC (sans frontmatter)."""
+    if agent_id not in _VALID_IDS:
+        return f"You are a specialized AI agent. Answer in French."
     md = _ECC_AGENTS_DIR / f"{agent_id}.md"
-    if not md.exists():
+    resolved = md.resolve()
+    if not str(resolved).startswith(str(_ECC_AGENTS_DIR)):
+        return "Invalid agent path."
+    if not resolved.exists():
         return f"You are {agent_id}, a specialized AI agent from the ECC framework. Answer in French."
-    text = md.read_text(encoding="utf-8", errors="replace")
+    text = resolved.read_text(encoding="utf-8", errors="replace")
     if text.startswith("---"):
         end = text.find("---", 3)
         if end != -1:
@@ -125,10 +133,19 @@ def list_ecc_agents() -> list[dict]:
 
 def run_ecc_agent_cli(agent_id: str, task: str, cwd: str = "") -> str:
     """Invoque un agent ECC via claude CLI pour les tâches lourdes (accès fichiers)."""
+    if agent_id not in _VALID_IDS:
+        return f"Agent inconnu : {agent_id}"
+    safe_cwd: str | None = None
+    if cwd:
+        import pathlib
+        resolved = pathlib.Path(cwd).resolve()
+        if not resolved.exists() or not resolved.is_dir():
+            return f"Répertoire invalide : {cwd}"
+        safe_cwd = str(resolved)
     try:
         result = subprocess.run(
             ["claude", "--agent", f"ecc:{agent_id}", "-p", task, "--output-format", "text"],
-            capture_output=True, text=True, timeout=120, cwd=cwd or None,
+            capture_output=True, text=True, timeout=120, cwd=safe_cwd,
         )
         return result.stdout.strip() if result.returncode == 0 else f"Erreur : {result.stderr.strip()}"
     except FileNotFoundError:
