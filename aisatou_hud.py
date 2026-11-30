@@ -395,6 +395,67 @@ async def create_agent_endpoint(req: Request, user: str = Depends(verify_auth)):
     _save_registry(agents)
     return {"agent": agent}
 
+# ── ECC agents ────────────────────────────────────────────────────────────────
+try:
+    from tools.ecc_tool import list_ecc_agents as _ecc_list, get_agent_system_prompt as _ecc_prompt
+    _ECC_AVAILABLE = True
+except Exception:
+    _ECC_AVAILABLE = False
+
+@app.get("/ecc/agents")
+async def ecc_agents_list(user: str = Depends(verify_auth)):
+    if not _ECC_AVAILABLE:
+        return {"agents": [], "error": "ecc_tool non disponible"}
+    return {"agents": _ecc_list()}
+
+@app.post("/ecc/chat")
+async def ecc_chat(req: Request, user: str = Depends(verify_auth)):
+    """Route un message vers un agent ECC via son system prompt + Gemini/Groq."""
+    body     = await req.json()
+    agent_id = body.get("agent_id", "")
+    message  = body.get("message", "").strip()
+    history  = body.get("history", [])
+    if not agent_id or not message:
+        raise HTTPException(400, "agent_id et message requis")
+    if not _ECC_AVAILABLE:
+        raise HTTPException(503, "ECC non disponible")
+
+    system_prompt = _ecc_prompt(agent_id)
+    reply = ""
+
+    try:
+        import google.generativeai as _genai
+        _api_key = os.environ.get("GEMINI_API_KEY", "")
+        if not _api_key:
+            raise ValueError("GEMINI_API_KEY absent")
+        _genai.configure(api_key=_api_key)
+        model = _genai.GenerativeModel(
+            model_name="gemini-2.0-flash-lite",
+            system_instruction=system_prompt,
+        )
+        gemini_history = []
+        for h in history[-10:]:
+            role = "user" if h.get("role") == "user" else "model"
+            gemini_history.append({"role": role, "parts": [h.get("text", "")]})
+        chat = model.start_chat(history=gemini_history)
+        reply = chat.send_message(message).text
+    except Exception as _e1:
+        try:
+            from groq import Groq as _Groq
+            _groq = _Groq(api_key=os.environ.get("GROQ_API_KEY", ""))
+            msgs = [{"role": "system", "content": system_prompt}]
+            for h in history[-8:]:
+                msgs.append({"role": h.get("role", "user"), "content": h.get("text", "")})
+            msgs.append({"role": "user", "content": message})
+            r = _groq.chat.completions.create(
+                model="llama-3.3-70b-versatile", messages=msgs, max_tokens=2048
+            )
+            reply = r.choices[0].message.content
+        except Exception as _e2:
+            reply = f"Erreur backend : {_e1} | {_e2}"
+
+    return {"agent_id": agent_id, "reply": reply}
+
 CONTENT_QUEUE  = AGENTS_DIR / "content_queue.json"
 PROSPECTS_FILE = AGENTS_DIR / "prospects.json"
 OUTREACH_FILE  = AGENTS_DIR / "outreach_queue.json"

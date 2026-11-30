@@ -270,6 +270,33 @@ try:
 except Exception:
     pass
 
+# ── GitHub ────────────────────────────────────────────────────────────────────
+try:
+    from tools.github_tool import (
+        list_repos as _gh_repos, list_issues as _gh_issues, create_issue as _gh_create_issue,
+        list_prs as _gh_prs, get_file as _gh_file, search_code as _gh_search,
+    )
+    TOOL_MAP["github_repos"]        = lambda i: _gh_repos(i.get("org", ""))
+    TOOL_MAP["github_issues"]       = lambda i: _gh_issues(i["repo"], i.get("state", "open"))
+    TOOL_MAP["github_create_issue"] = lambda i: _gh_create_issue(i["repo"], i["title"], i.get("body", ""), i.get("labels"))
+    TOOL_MAP["github_prs"]          = lambda i: _gh_prs(i["repo"], i.get("state", "open"))
+    TOOL_MAP["github_get_file"]     = lambda i: _gh_file(i["repo"], i["path"], i.get("branch", ""))
+    TOOL_MAP["github_search"]       = lambda i: _gh_search(i["query"], i.get("repo", ""))
+except Exception:
+    pass
+
+# ── ECC agents ────────────────────────────────────────────────────────────────
+try:
+    from tools.ecc_tool import list_ecc_agents as _ecc_list, run_ecc_agent_cli as _ecc_run
+    TOOL_MAP["ecc_list_agents"] = lambda i: "\n".join(
+        f"{a['id']} — {a['role']}" for a in _ecc_list()
+    )
+    TOOL_MAP["ecc_run_agent"] = lambda i: _ecc_run(
+        i["agent_id"], i["task"], i.get("cwd", "")
+    )
+except Exception:
+    pass
+
 # ── Hermes Agent (NousResearch) — délégation tâches techniques lourdes ──────
 try:
     from tools.hermes_tool import hermes_run, hermes_status, hermes_skills

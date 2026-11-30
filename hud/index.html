@@ -209,6 +209,57 @@ body::after {
 }
 .create-agent-btn:hover { border-color:var(--vib); color:var(--vib); background:rgba(124,58,255,.06); }
 
+/* ── ECC section ─────────────────────────────────────────────────── */
+.ecc-section-header {
+  padding:8px 12px 4px; font-size:7px; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--muted); font-family:var(--font-hud); flex-shrink:0;
+  border-top:1px solid var(--border); margin-top:4px;
+  display:flex; align-items:center; justify-content:space-between; cursor:pointer;
+}
+.ecc-section-header:hover { color:#FF9A3C; }
+.ecc-badge { font-size:7px; color:#FF9A3C; font-family:var(--font-mono); }
+.ecc-toggle { font-size:9px; color:var(--muted); transition:transform .2s; display:inline-block; }
+.ecc-toggle.open { transform:rotate(180deg); }
+.ecc-filter {
+  margin:0 8px 4px; flex-shrink:0;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:4px; padding:4px 8px; font-size:9px; color:var(--text);
+  font-family:inherit; outline:none; width:calc(100% - 16px); box-sizing:border-box;
+}
+.ecc-filter:focus { border-color:#FF9A3C; }
+#ecc-agents-list { flex-shrink:0; display:flex; flex-direction:column; gap:2px; padding:0 8px 8px; }
+#ecc-agents-list.hidden { display:none; }
+.ecc-agent-card {
+  border-radius:5px; padding:5px 7px;
+  background:var(--surface); border:1px solid var(--border);
+  cursor:pointer; transition:all .15s;
+  display:flex; align-items:center; gap:6px; flex-shrink:0;
+  position:relative; overflow:hidden;
+}
+.ecc-agent-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:2px;
+  background:var(--ecc-color, #FF9A3C);
+}
+.ecc-agent-card:hover { border-color:var(--ecc-color, #FF9A3C); background:var(--surface2); }
+.ecc-agent-card.active { background:rgba(255,154,60,.08); border-color:var(--ecc-color, #FF9A3C); }
+.ecc-avatar {
+  width:18px; height:18px; border-radius:3px; flex-shrink:0;
+  background:rgba(255,154,60,.12); border:1px solid var(--ecc-color, #FF9A3C);
+  display:flex; align-items:center; justify-content:center;
+  font-size:6px; font-family:var(--font-hud); color:var(--ecc-color, #FF9A3C); font-weight:700;
+}
+.ecc-info { flex:1; min-width:0; }
+.ecc-name { font-size:7px; font-family:var(--font-hud); letter-spacing:.07em; color:var(--text); text-transform:uppercase; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ecc-role { font-size:7px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#ecc-back-btn {
+  display:none; margin:6px 8px 2px; padding:6px; text-align:center;
+  background:transparent; border:1px solid var(--border2);
+  border-radius:5px; color:var(--muted); font-size:7px;
+  font-family:var(--font-hud); letter-spacing:.1em; text-transform:uppercase;
+  cursor:pointer; transition:all .2s;
+}
+#ecc-back-btn:hover { border-color:var(--gold); color:var(--gold); }
+
 /* Module selector (topbar chips keep working) */
 .mod-btn { display:none; }
 .rail-sep { display:none; }
@@ -496,6 +547,15 @@ body::after {
         <!-- peuplé par loadAgents() -->
       </div>
       <button class="create-agent-btn" onclick="openModal()">+ Créer un Bot</button>
+
+      <!-- Section ECC -->
+      <div class="ecc-section-header" onclick="toggleECC()">
+        <span>⬡ ECC AGENTS</span>
+        <span><span class="ecc-badge">72</span> <span class="ecc-toggle" id="ecc-toggle">▼</span></span>
+      </div>
+      <button id="ecc-back-btn" onclick="clearECCAgent()">← Retour à AISATOU</button>
+      <input class="ecc-filter hidden" id="ecc-filter" placeholder="Chercher un agent…" oninput="filterECC(this.value)" />
+      <div id="ecc-agents-list" class="hidden"></div>
     </div>
 
     <!-- Centre -->
@@ -788,10 +848,156 @@ function updateTicker(agents) {
     `WULIX NETWORK · ${agents.length} AGENTS`,
     `EN LIGNE · ${online} / ${agents.length}`,
     `AISATOU v2.0 · GEMINI ACTIVE`,
+    `ECC · 72 SPECIALISTS`,
     `SYSTÈME · ${new Date().toLocaleDateString('fr-FR')}`,
   ];
   document.getElementById('ticker-inner').innerHTML =
     items.map(t => `<span class="ticker-item"><span class="ticker-sep">◆</span>${t}</span>`).join('');
+}
+
+// ── ECC Agents ─────────────────────────────────────────────────────────────
+let _eccOpen = false;
+let _activeECCAgent = null;
+let _eccHistory = [];
+let _allECCAgents = [];
+
+async function loadECCAgents() {
+  try {
+    const r = await fetch('/ecc/agents', {headers:{Authorization: AUTH_HEADER}});
+    const {agents} = await r.json();
+    _allECCAgents = agents || [];
+    document.querySelector('.ecc-badge').textContent = _allECCAgents.length;
+  } catch(e) {}
+}
+
+function toggleECC() {
+  _eccOpen = !_eccOpen;
+  const list   = document.getElementById('ecc-agents-list');
+  const filter = document.getElementById('ecc-filter');
+  const toggle = document.getElementById('ecc-toggle');
+  if (_eccOpen) {
+    list.classList.remove('hidden');
+    filter.classList.remove('hidden');
+    toggle.classList.add('open');
+    renderECCAgents(_allECCAgents);
+  } else {
+    list.classList.add('hidden');
+    filter.classList.add('hidden');
+    toggle.classList.remove('open');
+  }
+}
+
+function filterECC(q) {
+  const filtered = q
+    ? _allECCAgents.filter(a => a.id.includes(q.toLowerCase()) || a.role.toLowerCase().includes(q.toLowerCase()))
+    : _allECCAgents;
+  renderECCAgents(filtered);
+}
+
+function renderECCAgents(agents) {
+  const list = document.getElementById('ecc-agents-list');
+  list.innerHTML = '';
+  const cats = {};
+  agents.forEach(a => { (cats[a.cat] = cats[a.cat] || []).push(a); });
+  const catOrder = ['architect','security','reviewer','resolver','analysis','ops','marketing','other'];
+  const catLabels = {architect:'Architectes',security:'Sécurité',reviewer:'Reviewers',resolver:'Build',analysis:'Analyse',ops:'Ops',marketing:'Marketing',other:'Autres'};
+  catOrder.forEach(cat => {
+    if (!cats[cat]) return;
+    const lbl = document.createElement('div');
+    lbl.className = 'ecc-cat-label';
+    lbl.style.cssText = 'padding:3px 0 1px;font-size:6px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-family:var(--font-hud);';
+    lbl.textContent = catLabels[cat] || cat;
+    list.appendChild(lbl);
+    cats[cat].forEach(a => {
+      const color = /^#[0-9A-Fa-f]{6}$/.test(a.color) ? a.color : '#FF9A3C';
+      const card  = document.createElement('div');
+      card.className = 'ecc-agent-card';
+      card.style.setProperty('--ecc-color', color);
+      card.innerHTML = `<div class="ecc-avatar" style="border-color:${color};color:${color};background:${color}18">${a.name.slice(0,2)}</div><div class="ecc-info"><div class="ecc-name">${a.name}</div><div class="ecc-role">${a.role}</div></div>`;
+      card.addEventListener('click', () => selectECCAgent(a, color, card));
+      list.appendChild(card);
+    });
+  });
+}
+
+function selectECCAgent(agent, color, card) {
+  document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.ecc-agent-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+  _activeECCAgent = agent;
+  _eccHistory = [];
+  document.getElementById('ecc-back-btn').style.display = 'block';
+
+  const chat = document.getElementById('chat');
+  const div  = document.createElement('div');
+  div.className = 'msg ai';
+  div.style.cssText = 'align-self:center;max-width:100%;background:transparent;border:none;font-size:11px;color:var(--muted2);padding:4px 0;';
+  const txt = document.createElement('span');
+  txt.textContent = '⬡ Agent ECC ';
+  const strong = document.createElement('strong');
+  strong.style.color = color;
+  strong.textContent = agent.name;
+  txt.appendChild(strong);
+  txt.appendChild(document.createTextNode(' · ' + agent.role + ' — Bonjour ! Comment puis-je t\'aider ?'));
+  div.appendChild(txt);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+
+  document.getElementById('mod-desc').textContent = `ECC · ${agent.name} — ${agent.role}`;
+}
+
+function clearECCAgent() {
+  _activeECCAgent = null;
+  _eccHistory = [];
+  document.getElementById('ecc-back-btn').style.display = 'none';
+  document.querySelectorAll('.ecc-agent-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('mod-desc').textContent = 'Assistant personnel AISATOU — conversation, commandes, outils';
+  addMsg('system', '← Retour à AISATOU');
+}
+
+async function sendECCMessage(text) {
+  if (!_activeECCAgent) return false;
+  _eccHistory.push({role:'user', text});
+  const agent = _activeECCAgent;
+  const color = /^#[0-9A-Fa-f]{6}$/.test(agent.color) ? agent.color : '#FF9A3C';
+
+  // Affiche message utilisateur (déjà fait par sendMessage)
+  // Affiche indicateur de frappe
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'msg ai';
+  typingDiv.style.cssText = 'opacity:.6;';
+  typingDiv.textContent = `${agent.name} réfléchit…`;
+  const chat = document.getElementById('chat');
+  chat.appendChild(typingDiv);
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const r = await fetch('/ecc/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', Authorization: AUTH_HEADER},
+      body: JSON.stringify({agent_id: agent.id, message: text, history: _eccHistory.slice(-10)})
+    });
+    const {reply} = await r.json();
+    typingDiv.remove();
+    _eccHistory.push({role:'model', text: reply});
+
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'msg ai';
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    meta.style.color = color;
+    meta.textContent = agent.name + ' · ECC';
+    const content = document.createElement('div');
+    content.className = 'msg-content';
+    content.textContent = reply;
+    msgDiv.append(meta, content);
+    chat.appendChild(msgDiv);
+    chat.scrollTop = chat.scrollHeight;
+  } catch(e) {
+    typingDiv.remove();
+    addMsg('system', `Erreur agent ${agent.name} : ${e.message}`);
+  }
+  return true;
 }
 
 function openModal() {
@@ -953,13 +1159,20 @@ function removeTyping() {
 }
 
 // ── Envoi ──────────────────────────────────────────────────────────────────
-function sendMessage() {
+async function sendMessage() {
   const input = document.getElementById('input');
   const text  = input.value.trim();
   if (!text) return;
   input.value = '';
   addMsg('user', text);
   showTyping();
+
+  // Route vers agent ECC actif
+  if (_activeECCAgent) {
+    removeTyping();
+    await sendECCMessage(text);
+    return;
+  }
 
   // Commandes locales de switch module
   const cmd = text.toLowerCase();
@@ -1053,6 +1266,7 @@ function toggleHistory() {
 connectWS();
 loadModels();
 loadAgents();
+loadECCAgents();
 </script>
 
 <script>
