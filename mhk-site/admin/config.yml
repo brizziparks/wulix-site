@@ -128,8 +128,17 @@ collections:
           - {name: "ages", label: "Tranches d'âge", widget: "string", hint: "Ex : 8–18 ans"}
           - {name: "prix_danseur", label: "Prix inscription danseur", widget: "string", hint: "Ex : 7€"}
           - {name: "prix_public", label: "Prix entrée public", widget: "string", hint: "Ex : 10€"}
-          - {name: "lien_inscription", label: "Lien d'inscription", widget: "string", hint: "Ex : contact.html ou lien Eventbrite"}
+          - {name: "lien_inscription", label: "Lien d'inscription (HelloAsso ou autre)", widget: "string", hint: "Ex : https://www.helloasso.com/..."}
           - {name: "youtube", label: "Lien chaîne YouTube", widget: "string"}
+          - name: "documents"
+            label: "Documents officiels (PDF)"
+            label_singular: "Document"
+            widget: "list"
+            required: false
+            hint: "Dépose les fichiers PDF dans la médiathèque puis colle leur lien ici"
+            fields:
+              - {name: "titre", label: "Nom du document", widget: "string", hint: "Ex : Règlement sportif"}
+              - {name: "fichier", label: "Fichier PDF (lien médiathèque)", widget: "string", hint: "Ex : /assets/images/reglement.pdf"}
 
   - name: "cours"
     label: "🕺 Nos cours"

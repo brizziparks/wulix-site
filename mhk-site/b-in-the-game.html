@@ -579,7 +579,7 @@
             </div>
           </div>
           <div style="display:flex; gap:12px; flex-wrap:wrap;">
-            <a href="contact.html" class="btn btn-gradient">S'inscrire au battle</a>
+            <a href="contact.html" class="btn btn-gradient" id="bitg-btn-inscription" target="_blank" rel="noopener">S'inscrire au battle</a>
             <a href="contact.html" class="btn btn-outline">Une question ?</a>
           </div>
         </div>
@@ -693,9 +693,18 @@
       <h2>Tu es prêt·e<br>à <span class="gradient-text">jouer le game ?</span></h2>
       <p>Le B IN THE GAME, c'est l'événement de l'année pour les jeunes danseurs du 92 et d'ailleurs. La scène t'attend.</p>
       <div class="bitg-cta-actions">
-        <a href="contact.html" class="btn btn-gradient">Participer au battle →</a>
+        <a href="contact.html" class="btn btn-gradient" id="bitg-btn-inscription2" target="_blank" rel="noopener">Participer au battle →</a>
         <a href="inscription.html" class="btn btn-outline-white">Rejoindre MHK</a>
       </div>
+    </div>
+  </section>
+
+  <!-- DOCUMENTS OFFICIELS -->
+  <section class="bitg-docs-section" id="documents-officiels" style="display:none; padding:60px 20px; background:var(--bg-dark,#07090F);">
+    <div style="max-width:900px; margin:0 auto;">
+      <h2 style="font-family:'Bebas Neue',sans-serif; font-size:2rem; color:#fff; margin-bottom:8px;">Documents officiels</h2>
+      <p style="color:#8892A4; margin-bottom:32px;">Télécharge les documents nécessaires pour ta participation.</p>
+      <div id="bitg-docs-grid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px;"></div>
     </div>
   </section>
 
@@ -756,6 +765,8 @@
       set('bitg-prix-danseur',d.prix_danseur);
       set('bitg-prix-public',d.prix_public);
       if(d.youtube){const yt=document.querySelector('a[href*="youtube"]');if(yt){try{const u=new URL(d.youtube);if(u.protocol==='https:')yt.href=d.youtube;}catch(_){}}}
+      if(d.lien_inscription){try{const u=new URL(d.lien_inscription);if(u.protocol==='https:'){['bitg-btn-inscription','bitg-btn-inscription2'].forEach(id=>{const el=document.getElementById(id);if(el)el.href=d.lien_inscription;});}}catch(_){}}
+      if(d.documents&&d.documents.length){const sec=document.getElementById('documents-officiels');const grid=document.getElementById('bitg-docs-grid');if(sec&&grid){sec.style.display='';d.documents.forEach(doc=>{const a=document.createElement('a');const u=doc.fichier;if(!u||!/\.(pdf)$/i.test(u))return;a.href=u;a.download='';a.rel='noopener';a.style.cssText='display:flex;align-items:center;gap:12px;padding:16px;background:#111827;border:1px solid #1e2a3a;border-radius:8px;color:#fff;text-decoration:none;';const icon=document.createElement('span');icon.textContent='📄';icon.style.fontSize='1.5rem';const title=document.createElement('span');title.textContent=doc.titre||'Document';a.appendChild(icon);a.appendChild(title);grid.appendChild(a);});}}
     }).catch(()=>{});
   </script>
 </body>
