@@ -9,7 +9,7 @@
   <meta property="og:title" content="Contact — MHK Asso" />
   <meta property="og:description" content="Contactez MHK Asso à Bagneux (92). Questions sur les cours, inscription, partenariat." />
   <meta property="og:image" content="https://mhk-asso.com/assets/images/IMG_8279-A.jpg" />
-  <meta property="og:url" content="https://mhk-asso.com/contact.html" />
+  <meta property="og:url" content="https://mhk-asso.com/contact.html" />`n  <link rel="canonical" href="https://mhk-asso.com/contact.html" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png" />
@@ -257,21 +257,22 @@
         <div class="contact-form-card">
           <h3>✉️ Envoyer un message</h3>
           <form action="https://formspree.io/f/xkoaegjj" method="POST">
+            <input type="text" name="_gotcha" style="display:none" />
             <div class="form-group">
-              <label>Nom complet *</label>
-              <input type="text" name="nom" placeholder="Ton prénom et nom" required />
+              <label for="contact-nom">Nom complet *</label>
+              <input id="contact-nom" type="text" name="nom" placeholder="Ton prénom et nom" required />
             </div>
             <div class="form-group">
-              <label>Email *</label>
-              <input type="email" name="email" placeholder="ton@email.com" required />
+              <label for="contact-email">Email *</label>
+              <input id="contact-email" type="email" name="email" placeholder="ton@email.com" required />
             </div>
             <div class="form-group">
-              <label>Téléphone</label>
-              <input type="tel" name="tel" placeholder="06 XX XX XX XX" />
+              <label for="contact-tel">Téléphone</label>
+              <input id="contact-tel" type="tel" name="tel" placeholder="06 XX XX XX XX" />
             </div>
             <div class="form-group">
-              <label>Sujet *</label>
-              <select name="sujet" required>
+              <label for="contact-sujet">Sujet *</label>
+              <select id="contact-sujet" name="sujet" required>
                 <option value="">Choisir un sujet</option>
                 <option>Demande d'inscription</option>
                 <option>Cours d'essai</option>
@@ -283,8 +284,8 @@
               </select>
             </div>
             <div class="form-group">
-              <label>Message *</label>
-              <textarea name="message" placeholder="Ton message..." required></textarea>
+              <label for="contact-message">Message *</label>
+              <textarea id="contact-message" name="message" placeholder="Ton message..." required></textarea>
             </div>
             <button type="submit" class="form-submit">Envoyer le message ✦</button>
           </form>
