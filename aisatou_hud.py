@@ -157,13 +157,9 @@ security = HTTPBasic()
 
 # Mot de passe depuis .env — généré aléatoirement si non défini
 HUD_USER     = os.environ.get("HUD_USER", "aisatou")
-_hud_pwd     = os.environ.get("HUD_PASSWORD")
+_hud_pwd = os.environ.get("HUD_PASSWORD")
 if not _hud_pwd:
-    _hud_pwd = secrets.token_urlsafe(16)
-    _pwd_file = Path.home() / ".hud_password"
-    _pwd_file.write_text(_hud_pwd)
-    _pwd_file.chmod(0o600)
-    print(f"[HUD] ⚠️  HUD_PASSWORD non défini — mot de passe généré dans {_pwd_file}", flush=True)
+    raise SystemExit("❌ HUD_PASSWORD doit être défini dans le .env avant de démarrer le HUD.")
 HUD_PASSWORD = _hud_pwd
 
 def verify_auth(request: Request):

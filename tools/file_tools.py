@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 
-_SENSITIVE_NAMES = {'.env', '.key', '.pem', 'id_rsa', 'id_ed25519', 'id_ecdsa', '.netrc', 'credentials', 'token', 'secret'}
+_SENSITIVE_NAMES = {'.env', '.key', '.pem', 'id_rsa', 'id_ed25519', 'id_ecdsa', '.netrc', 'credentials', 'token', 'secret', 'password', 'hud_password'}
 
 def read_file(path: str) -> str:
     """Read contents of a file."""
