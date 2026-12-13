@@ -4,10 +4,16 @@ import os
 from pathlib import Path
 
 
+_SENSITIVE_NAMES = {'.env', '.key', '.pem', 'id_rsa', 'id_ed25519', 'id_ecdsa', '.netrc', 'credentials', 'token', 'secret'}
+
 def read_file(path: str) -> str:
     """Read contents of a file."""
     try:
-        p = Path(os.path.expandvars(path))
+        p = Path(os.path.expandvars(path)).resolve()
+        if any(s in p.name.lower() for s in _SENSITIVE_NAMES):
+            return f"Lecture refusée : fichier sensible ({p.name})"
+        if not any(p.is_relative_to(r) for r in _WRITE_ROOTS):
+            return f"Lecture refusée : chemin hors du répertoire autorisé ({path})"
         if not p.exists():
             return f"File not found: {path}"
         if p.stat().st_size > 100_000:
@@ -17,10 +23,14 @@ def read_file(path: str) -> str:
         return f"Error reading file: {str(e)}"
 
 
+_WRITE_ROOTS = (Path.home(),)
+
 def write_file(path: str, content: str) -> str:
     """Write content to a file."""
     try:
-        p = Path(os.path.expandvars(path))
+        p = Path(os.path.expandvars(path)).resolve()
+        if not any(p.is_relative_to(r) for r in _WRITE_ROOTS):
+            return f"Écriture refusée : chemin hors du répertoire autorisé ({path})"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
         return f"Written {len(content)} characters to {path}"

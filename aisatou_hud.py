@@ -52,7 +52,7 @@ except Exception as _ve:
     print(f"[HUD] Mode voix non disponible : {_ve}")
 
 # Modèle par défaut — Gemini prioritaire, Ollama en fallback
-_default_model = "gemini-3.5-flash-lite"
+_default_model = "gemini-2.0-flash-lite"
 
 # ── Modules AISATOU ──────────────────────────────────────────────────────────
 # ── Mémoire persistante (memory_tool.py local) ───────────────────────────────
@@ -155,9 +155,13 @@ _ws_pool: set = set()   # toutes les connexions actives
 # ── Sécurité — Authentification HTTP Basic ─────────────────────────────────
 security = HTTPBasic()
 
-# Mot de passe depuis .env
+# Mot de passe depuis .env — généré aléatoirement si non défini
 HUD_USER     = os.environ.get("HUD_USER", "aisatou")
-HUD_PASSWORD = os.environ.get("HUD_PASSWORD", "WULIX2026")
+_hud_pwd     = os.environ.get("HUD_PASSWORD")
+if not _hud_pwd:
+    _hud_pwd = secrets.token_urlsafe(16)
+    print(f"[HUD] ⚠️  HUD_PASSWORD non défini — mot de passe temporaire : {_hud_pwd}", flush=True)
+HUD_PASSWORD = _hud_pwd
 
 def verify_auth(request: Request):
     import base64 as _b64
@@ -218,10 +222,8 @@ async def ws_ticket(user: str = Depends(verify_auth)):
 
 @app.get("/")
 async def root(user: str = Depends(verify_auth)):
-    import base64 as _b64
+    # Les credentials ne sont pas injectés dans le HTML — le frontend utilise le ticket WS
     content = (BASE_DIR / "hud" / "index.html").read_text(encoding="utf-8")
-    creds = _b64.b64encode(f"{HUD_USER}:{HUD_PASSWORD}".encode()).decode()
-    content = content.replace("const AUTH_HEADER = '';", f"const AUTH_HEADER = 'Basic {creds}';")
     return HTMLResponse(content=content, headers=_NO_CACHE_HEADERS)
 
 
@@ -285,8 +287,8 @@ async def list_history(user: str = Depends(verify_auth)):
 @app.get("/history/{filename}")
 async def download_history(filename: str, user: str = Depends(verify_auth)):
     """Telecharge un fichier de conversation."""
-    path = _HISTORY_DIR / filename
-    if not path.exists() or not path.name.startswith("session_"):
+    path = (_HISTORY_DIR / filename).resolve()
+    if path.parent != _HISTORY_DIR.resolve() or not path.name.startswith("session_"):
         raise HTTPException(status_code=404, detail="Fichier introuvable")
     return FileResponse(path, media_type="application/json", filename=filename)
 
@@ -315,7 +317,7 @@ async def models(user: str = Depends(verify_auth)):
         names = [OLLAMA_MODEL]
     # ModÃ¨les Gemini si clÃ© disponible
     if get_gemini_client():
-        names += ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"]
+        names += ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"]
     if get_groq_client():
         names += ["llama-3.3-70b-versatile", "llama3-8b-8192", "mixtral-8x7b-32768", "gemma2-9b-it"]
     return {"models": names}
@@ -465,6 +467,7 @@ TASKS_CONFIG   = AGENTS_DIR / "tasks_config.json"
 TASKS_LOG      = AGENTS_DIR / "tasks_log.json"
 
 _agent_tasks: dict = {}  # {task_id: {"status": ..., "output": ...}}
+_agent_tasks_lock = threading.Lock()
 
 
 def _load_json(path: Path) -> list | dict:
@@ -539,18 +542,21 @@ async def run_agent(agent_name: str, background_tasks: BackgroundTasks, user: st
                 timeout=120, env=env, cwd=str(BASE_DIR)
             )
             output = result.stdout + result.stderr
-            _agent_tasks[task_id] = {"status": "done", "agent": agent_name, "output": output}
+            with _agent_tasks_lock:
+                _agent_tasks[task_id] = {"status": "done", "agent": agent_name, "output": output}
         except subprocess.TimeoutExpired:
-            _agent_tasks[task_id] = {"status": "timeout", "agent": agent_name, "output": "Timeout (120s)"}
+            with _agent_tasks_lock:
+                _agent_tasks[task_id] = {"status": "timeout", "agent": agent_name, "output": "Timeout (120s)"}
         except Exception as e:
-            _agent_tasks[task_id] = {"status": "error", "agent": agent_name, "output": str(e)}
+            with _agent_tasks_lock:
+                _agent_tasks[task_id] = {"status": "error", "agent": agent_name, "output": str(e)}
         finally:
-            done = [(k, v) for k, v in _agent_tasks.items() if v["status"] != "running"]
-            for k, _ in done[:-5]:
-                _agent_tasks.pop(k, None)
-            # Cap total — évite la fuite si des tâches restent bloquées en "running"
-            while len(_agent_tasks) > 50:
-                _agent_tasks.pop(next(iter(_agent_tasks)))
+            with _agent_tasks_lock:
+                done = [(k, v) for k, v in list(_agent_tasks.items()) if v["status"] != "running"]
+                for k, _ in done[:-5]:
+                    _agent_tasks.pop(k, None)
+                while len(_agent_tasks) > 50:
+                    _agent_tasks.pop(next(iter(_agent_tasks)))
 
     background_tasks.add_task(_run)
     return {"task_id": task_id, "status": "started", "agent": agent_name}
@@ -574,17 +580,21 @@ async def run_pipeline(background_tasks: BackgroundTasks, user: str = Depends(ve
                 timeout=300, env=env, cwd=str(BASE_DIR)
             )
             output = result.stdout + result.stderr
-            _agent_tasks[task_id] = {"status": "done", "agent": f"pipeline_{mode}", "output": output}
+            with _agent_tasks_lock:
+                _agent_tasks[task_id] = {"status": "done", "agent": f"pipeline_{mode}", "output": output}
         except subprocess.TimeoutExpired:
-            _agent_tasks[task_id] = {"status": "timeout", "agent": "pipeline", "output": "Timeout (300s)"}
+            with _agent_tasks_lock:
+                _agent_tasks[task_id] = {"status": "timeout", "agent": "pipeline", "output": "Timeout (300s)"}
         except Exception as e:
-            _agent_tasks[task_id] = {"status": "error", "agent": "pipeline", "output": str(e)}
+            with _agent_tasks_lock:
+                _agent_tasks[task_id] = {"status": "error", "agent": "pipeline", "output": str(e)}
         finally:
-            done = [(k, v) for k, v in _agent_tasks.items() if v["status"] != "running"]
-            for k, _ in done[:-5]:
-                _agent_tasks.pop(k, None)
-            while len(_agent_tasks) > 50:
-                _agent_tasks.pop(next(iter(_agent_tasks)))
+            with _agent_tasks_lock:
+                done = [(k, v) for k, v in list(_agent_tasks.items()) if v["status"] != "running"]
+                for k, _ in done[:-5]:
+                    _agent_tasks.pop(k, None)
+                while len(_agent_tasks) > 50:
+                    _agent_tasks.pop(next(iter(_agent_tasks)))
 
     background_tasks.add_task(_run)
     return {"task_id": task_id, "status": "started", "mode": mode}
@@ -890,16 +900,18 @@ Inclure : salutation, résumé besoin, estimation, 2-3 questions, CTA audit 30mi
                 notif["Subject"] = f"[DEMBA] {niveau} — {nom} · {type_projet} · score {score}/10"
                 notif["From"]    = gmail_user
                 notif["To"]      = gmail_user
+                import html as _h
+                _nom_e = _h.escape(nom); _email_e = _h.escape(email_dest); _desc_e = _h.escape(description)
                 notif_html = f"""<h3>🔔 Nouveau devis envoyé</h3>
 <table style="border-collapse:collapse;font-size:14px">
-<tr><td style="padding:4px 12px 4px 0;color:#666">Nom</td><td><strong>{nom}</strong></td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Email</td><td>{email_dest}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Nom</td><td><strong>{_nom_e}</strong></td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Email</td><td>{_email_e}</td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#666">Entreprise</td><td>{entreprise}</td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#666">Projet</td><td>{type_projet}</td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#666">Budget</td><td>{budget}</td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#666">Score</td><td><strong style="color:{'#e74c3c' if score>=8 else '#f39c12'}">{niveau} ({score}/10)</strong></td></tr>
 </table>
-<h4>Description :</h4><p>{description}</p>"""
+<h4>Description :</h4><p>{_desc_e}</p>"""
                 notif.attach(MIMEText(notif_html, "html", "utf-8"))
                 with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
                     s.login(gmail_user, gmail_pwd)
