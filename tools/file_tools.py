@@ -10,6 +10,8 @@ def read_file(path: str) -> str:
     """Read contents of a file."""
     try:
         p = Path(os.path.expandvars(path)).resolve()
+        if p.is_symlink():
+            return f"Lecture refusée : lien symbolique ({path})"
         if any(s in p.name.lower() for s in _SENSITIVE_NAMES):
             return f"Lecture refusée : fichier sensible ({p.name})"
         if not any(p.is_relative_to(r) for r in _WRITE_ROOTS):

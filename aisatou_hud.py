@@ -160,7 +160,10 @@ HUD_USER     = os.environ.get("HUD_USER", "aisatou")
 _hud_pwd     = os.environ.get("HUD_PASSWORD")
 if not _hud_pwd:
     _hud_pwd = secrets.token_urlsafe(16)
-    print(f"[HUD] ⚠️  HUD_PASSWORD non défini — mot de passe temporaire : {_hud_pwd}", flush=True)
+    _pwd_file = Path.home() / ".hud_password"
+    _pwd_file.write_text(_hud_pwd)
+    _pwd_file.chmod(0o600)
+    print(f"[HUD] ⚠️  HUD_PASSWORD non défini — mot de passe généré dans {_pwd_file}", flush=True)
 HUD_PASSWORD = _hud_pwd
 
 def verify_auth(request: Request):
@@ -896,19 +899,21 @@ Inclure : salutation, résumé besoin, estimation, 2-3 questions, CTA audit 30mi
         # Notification Omar
         if succes:
             try:
+                import html as _h
+                _nom_e = _h.escape(str(nom)); _email_e = _h.escape(str(email_dest)); _desc_e = _h.escape(str(description))
+                _ent_e = _h.escape(str(entreprise)); _proj_e = _h.escape(str(type_projet)); _bud_e = _h.escape(str(budget))
+                _subj_nom = nom.replace('\r','').replace('\n',''); _subj_proj = type_projet.replace('\r','').replace('\n','')
                 notif = MIMEMultipart("alternative")
-                notif["Subject"] = f"[DEMBA] {niveau} — {nom} · {type_projet} · score {score}/10"
+                notif["Subject"] = f"[DEMBA] {niveau} — {_subj_nom} · {_subj_proj} · score {score}/10"
                 notif["From"]    = gmail_user
                 notif["To"]      = gmail_user
-                import html as _h
-                _nom_e = _h.escape(nom); _email_e = _h.escape(email_dest); _desc_e = _h.escape(description)
                 notif_html = f"""<h3>🔔 Nouveau devis envoyé</h3>
 <table style="border-collapse:collapse;font-size:14px">
 <tr><td style="padding:4px 12px 4px 0;color:#666">Nom</td><td><strong>{_nom_e}</strong></td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#666">Email</td><td>{_email_e}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Entreprise</td><td>{entreprise}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Projet</td><td>{type_projet}</td></tr>
-<tr><td style="padding:4px 12px 4px 0;color:#666">Budget</td><td>{budget}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Entreprise</td><td>{_ent_e}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Projet</td><td>{_proj_e}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#666">Budget</td><td>{_bud_e}</td></tr>
 <tr><td style="padding:4px 12px 4px 0;color:#666">Score</td><td><strong style="color:{'#e74c3c' if score>=8 else '#f39c12'}">{niveau} ({score}/10)</strong></td></tr>
 </table>
 <h4>Description :</h4><p>{_desc_e}</p>"""
