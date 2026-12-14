@@ -10,5 +10,8 @@
   "prix_public": "10€",
   "lien_inscription": "https://www.helloasso.com/beta/associations/association-mille-horizons/evenements/b-in-the-game-9e-edition-2027",
   "youtube": "https://www.youtube.com/@Binthegame",
-  "documents": []
+  "documents": [
+    {"titre": "Autorisation parentale", "fichier": "/assets/docs/autorisation_parentale.pdf"},
+    {"titre": "Droit à l'image – mineurs", "fichier": "/assets/docs/droit_image_mineurs.pdf"}
+  ]
 }
