@@ -62,7 +62,7 @@
   animation: hstSlideDown .6s .1s ease both;
 }
 .hst-tags span {
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -131,7 +131,7 @@
   animation: hstFadeIn .8s .6s ease both;
 }
 .hst-sub {
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--gray);
@@ -160,7 +160,7 @@
   line-height: 1;
 }
 .hst-stat span {
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--gray);
@@ -182,7 +182,7 @@
   align-items: center;
   gap: 8px;
   color: var(--gray);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   animation: hstFadeIn 1s 1.2s ease both;
@@ -397,7 +397,7 @@
   background-clip: text;
   line-height: 1;
 }
-.event-date span { font-size: 0.78rem; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+.event-date span { font-size: 0.85rem; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
 .event-info { flex: 1; }
 .event-info h4 { font-weight: 700; margin-bottom: 4px; }
 .event-info p { color: var(--gray); font-size: 0.88rem; }
