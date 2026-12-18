@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .rvR { opacity:0; transform:translateX(40px);  transition:opacity .65s ease, transform .65s cubic-bezier(.22,.68,0,1.2); }
     .rvS { opacity:0; transform:scale(.93);        transition:opacity .5s ease, transform .5s cubic-bezier(.34,1.56,.64,1); }
     .rv.vi,.rvL.vi,.rvR.vi,.rvS.vi { opacity:1; transform:none; }
+    @media (max-width:768px) { .rvL,.rvR { transform:translateY(30px); } .rvL.vi,.rvR.vi { transform:none; } }
   `;
   document.head.appendChild(revealCSS);
 
