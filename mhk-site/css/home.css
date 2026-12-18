@@ -28,6 +28,7 @@
 }
 
 /* giant faint 92 */
+.hero { overflow-x: clip; }
 .hst-bg-num {
   position: absolute;
   right: -2vw; bottom: -4vw;
