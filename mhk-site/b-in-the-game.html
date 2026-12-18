@@ -268,7 +268,7 @@
       font-weight: 900;
       color: var(--lime);
     }
-    .bitg-price-label { color: var(--gray); font-size: 0.85rem; line-height: 1.4; }
+    .bitg-price-label { color: var(--gray); font-size: 1rem; line-height: 1.4; }
     .bitg-register-card {
       background: var(--bg-2);
       border: 1px solid var(--bg-3);
@@ -288,7 +288,7 @@
       gap: 12px;
       padding: 12px 0;
       border-bottom: 1px solid var(--bg-3);
-      font-size: 0.9rem;
+      font-size: 1rem;
       color: var(--gray);
     }
     .bitg-checklist li:last-child { border-bottom: none; }
@@ -297,7 +297,7 @@
       border-radius: 50%;
       background: var(--gradient-h);
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.65rem;
+      font-size: 0.8rem;
       color: var(--bg);
       font-weight: 900;
       flex-shrink: 0;
@@ -388,7 +388,7 @@
     }
     .bitg-edition-info p {
       color: var(--gray);
-      font-size: 0.82rem;
+      font-size: 1rem;
     }
     .bitg-edition-stats {
       display: flex;
@@ -398,7 +398,7 @@
       border-top: 1px solid var(--bg-3);
     }
     .bitg-e-stat {
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       color: var(--gray);
     }
     .bitg-e-stat strong {
@@ -519,7 +519,7 @@
     <div style="max-width:1000px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:center;">
       <div>
         <p style="font-size:1.1rem; color:#fff; line-height:1.75; margin-bottom:16px;">Deux jours de battle pour les jeunes danseurs et danseuses. Viens défendre ton style sur la piste ou encourager les participants dans le public.</p>
-        <p style="font-size:0.95rem; color:#8892A4; line-height:1.75; margin-bottom:28px;" id="bitg-tagline">Les 20 et 21 février 2027, B IN THE GAME revient à Bagneux pour deux jours de battles de danse all styles. Cette 9e édition réunit des danseuses et danseurs de 8 à 25 ans autour de deux formats, le 1 vs 1 en solo et le 3 vs 3 en équipe. L'entrée spectateur est gratuite le samedi. Réservations en ligne.</p>
+        <p style="font-size:1rem; color:#8892A4; line-height:1.75; margin-bottom:28px;" id="bitg-tagline">Les 20 et 21 février 2027, B IN THE GAME revient à Bagneux pour deux jours de battles de danse all styles. Cette 9e édition réunit des danseuses et danseurs de 8 à 25 ans autour de deux formats, le 1 vs 1 en solo et le 3 vs 3 en équipe. L'entrée spectateur est gratuite le samedi. Réservations en ligne.</p>
         <a href="https://www.helloasso.com/beta/associations/association-mille-horizons/evenements/b-in-the-game-9e-edition-2027" class="btn btn-gradient" id="bitg-btn-inscription2" target="_blank" rel="noopener">Je prends ma place</a>
       </div>
       <div style="text-align:center;">
@@ -556,9 +556,11 @@
 
   <!-- DOCUMENTS OFFICIELS -->
   <section class="bitg-docs-section" id="documents-officiels" style="display:none; padding:40px 20px; background:var(--bg-dark,#07090F);">
-    <div style="max-width:900px; margin:0 auto;">
-      <h2 style="font-family:'Bebas Neue',sans-serif; font-size:2rem; color:#fff; margin-bottom:8px;">Documents officiels</h2>
-      <p style="color:#8892A4; margin-bottom:24px;">Télécharge les documents nécessaires pour ta participation.</p>
+    <div class="container">
+      <div class="badge">Documents</div>
+      <h2 class="section-title">Documents <span class="gradient-text">officiels</span></h2>
+      <div class="divider"></div>
+      <p class="section-sub">Télécharge les documents nécessaires pour ta participation.</p>
       <div id="bitg-docs-grid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px;"></div>
     </div>
   </section>
