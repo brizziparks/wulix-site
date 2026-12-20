@@ -1,0 +1,6 @@
+.env*
+memory/
+.git
+*.tar.gz
+**/__pycache__
+*.log
