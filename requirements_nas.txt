@@ -1,0 +1,30 @@
+# AISATOU NAS — dépendances Linux ARM64
+# Exclut : pygame, edge-tts, SpeechRecognition, pyautogui, pyperclip, pynvml (Windows/GPU only)
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+websockets>=12.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+psutil>=5.9.0
+httpx>=0.27.0
+
+# IA backends
+google-generativeai>=0.8.0
+google-genai>=1.0.0
+groq>=0.11.0
+openai>=1.0.0
+
+# Recherche web
+duckduckgo-search>=6.0.0
+
+# Gmail / Google APIs
+google-auth>=2.0.0
+google-auth-oauthlib>=1.0.0
+google-auth-httplib2>=0.2.0
+google-api-python-client>=2.0.0
+
+# Utilitaires
+rich>=13.0.0
+python-multipart>=0.0.9
+aiofiles>=23.0.0

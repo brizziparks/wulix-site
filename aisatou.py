@@ -665,7 +665,7 @@ async def run_turn_ollama(conversation: list, user_input: str, model: str = None
 
 # ─── Backend Groq (Llama 3.3-70B, gratuit, très rapide) ──────────────────────
 
-GROQ_MODELS = {"llama-3.3-70b-versatile", "llama3-8b-8192", "mixtral-8x7b-32768", "gemma2-9b-it"}
+GROQ_MODELS = {"openai/gpt-oss-120b", "openai/gpt-oss-20b"}
 
 def get_groq_client():
     """Retourne un client OpenAI-compatible pointant sur l'API Groq."""
@@ -679,7 +679,7 @@ def get_groq_client():
         return None
 
 async def run_turn_groq(client, conversation: list, user_input: str,
-                        model: str = "llama-3.3-70b-versatile") -> str:
+                        model: str = "openai/gpt-oss-120b") -> str:
     """Tour de conversation avec Groq (OpenAI-compatible, avec outils ReAct)."""
     import asyncio
     system = get_system_prompt()
@@ -837,7 +837,7 @@ async def main():
     if use_gemini:
         backend_name = f"Gemini ({os.getenv('AISATOU_MODEL', 'gemini-3.5-flash-lite')})"
     elif use_groq:
-        backend_name = "Groq (llama-3.3-70b-versatile)"
+        backend_name = "Groq (openai/gpt-oss-120b)"
     elif use_ollama:
         backend_name = f"Ollama ({OLLAMA_MODEL})"
     else:
@@ -876,7 +876,7 @@ async def main():
             r = await _aio.get_event_loop().run_in_executor(None, lambda: _hx.post(
                 "https://api.groq.com/openai/v1/chat/completions",
                 headers={"Authorization": f"Bearer {os.getenv('GROQ_API_KEY','')}"},
-                json={"model": "llama-3.3-70b-versatile", "messages": messages,
+                json={"model": "openai/gpt-oss-120b", "messages": messages,
                       "max_tokens": 1024, "temperature": 0.7},
                 timeout=30
             ))

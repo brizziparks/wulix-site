@@ -227,7 +227,7 @@ body::after {
   font-family:inherit; outline:none; width:calc(100% - 16px); box-sizing:border-box;
 }
 .ecc-filter:focus { border-color:#FF9A3C; }
-#ecc-agents-list { flex-shrink:0; display:flex; flex-direction:column; gap:2px; padding:0 8px 8px; }
+#ecc-agents-list { flex-shrink:0; display:flex; flex-direction:column; gap:2px; padding:0 8px 8px; max-height:45vh; overflow-y:auto; }
 #ecc-agents-list.hidden { display:none; }
 .ecc-agent-card {
   border-radius:5px; padding:5px 7px;
@@ -712,7 +712,6 @@ body::after {
 </div>
 
 <script>
-const AUTH_HEADER = ''; // auth disabled
 const _WS_BASE = location.host
   ? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`
   : 'ws://localhost:7777/ws';
@@ -745,11 +744,11 @@ setInterval(updateClock, 1000); updateClock();
 // ── Modèles ────────────────────────────────────────────────────────────────
 async function loadModels() {
   try {
-    const r = await fetch('/models', {headers: {Authorization: AUTH_HEADER}});
+    const r = await fetch('/models', {credentials:'same-origin'});
     const d = await r.json();
     const sel = document.getElementById('model-sel');
     const geminiNames = ['gemini-3.5-flash-lite','gemini-2.5-flash','gemini-2.5-pro'];
-    const groqNames = ['llama-3.3-70b-versatile','llama3-8b-8192','mixtral-8x7b-32768','gemma2-9b-it'];
+    const groqNames = ['openai/gpt-oss-120b','openai/gpt-oss-20b'];
     sel.innerHTML = (d.models || []).map(m => {
       const prefix = geminiNames.includes(m) ? '☁ ' : groqNames.includes(m) ? '⚡ ' : '🖥 ';
       return `<option value="${m}">${prefix}${m}</option>`;
@@ -782,7 +781,7 @@ const _SAFE_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
 async function loadAgents() {
   try {
-    const r = await fetch('/agents', {headers:{Authorization: AUTH_HEADER}});
+    const r = await fetch('/agents', {credentials:'same-origin'});
     const {agents} = await r.json();
     renderAgents(agents);
     document.getElementById('agents-count').textContent = agents.length;
@@ -863,7 +862,7 @@ let _allECCAgents = [];
 
 async function loadECCAgents() {
   try {
-    const r = await fetch('/ecc/agents', {headers:{Authorization: AUTH_HEADER}});
+    const r = await fetch('/ecc/agents', {credentials:'same-origin'});
     const {agents} = await r.json();
     _allECCAgents = agents || [];
     document.querySelector('.ecc-badge').textContent = _allECCAgents.length;
@@ -974,7 +973,7 @@ async function sendECCMessage(text) {
   try {
     const r = await fetch('/ecc/chat', {
       method:'POST',
-      headers:{'Content-Type':'application/json', Authorization: AUTH_HEADER},
+      headers:{'Content-Type':'application/json'},
       body: JSON.stringify({agent_id: agent.id, message: text, history: _eccHistory.slice(-10)})
     });
     const {reply} = await r.json();
@@ -1018,7 +1017,7 @@ async function createAgent() {
   try {
     await fetch('/agents', {
       method:'POST',
-      headers:{'Content-Type':'application/json', Authorization: AUTH_HEADER},
+      headers:{'Content-Type':'application/json'},
       body: JSON.stringify({name, role, model, color})
     });
     closeModal();

@@ -512,7 +512,6 @@ body::before {
 </div>
 
 <script>
-const AUTH_HEADER = ''; // auth disabled
 const _WS_BASE = (location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host + '/ws';
 async function getWsUrl() {
   const r = await fetch('/ws-ticket', { credentials: 'include' });
@@ -542,7 +541,7 @@ setInterval(updateClock, 1000); updateClock();
 // ── Modèles ────────────────────────────────────────────────────────────────
 async function loadModels() {
   try {
-    const r = await fetch('/models', { headers: { Authorization: AUTH_HEADER } });
+    const r = await fetch('/models', { credentials: 'same-origin' });
     const d = await r.json();
     const dd = document.getElementById('model-dropdown');
     dd.innerHTML = '';

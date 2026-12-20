@@ -52,7 +52,7 @@ except Exception as _ve:
     print(f"[HUD] Mode voix non disponible : {_ve}")
 
 # Modèle par défaut — Gemini prioritaire, Ollama en fallback
-_default_model = "gemini-2.0-flash-lite"
+_default_model = "gemini-3.5-flash-lite"
 
 # ── Modules AISATOU ──────────────────────────────────────────────────────────
 # ── Mémoire persistante (memory_tool.py local) ───────────────────────────────
@@ -316,9 +316,9 @@ async def models(user: str = Depends(verify_auth)):
         names = [OLLAMA_MODEL]
     # ModÃ¨les Gemini si clÃ© disponible
     if get_gemini_client():
-        names += ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"]
+        names += ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"]
     if get_groq_client():
-        names += ["llama-3.3-70b-versatile", "llama3-8b-8192", "mixtral-8x7b-32768", "gemma2-9b-it"]
+        names += ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
     return {"models": names}
 
 
@@ -363,7 +363,7 @@ async def get_agents(user: str = Depends(verify_auth)):
     return {"agents": _load_registry()}
 
 _ALLOWED_MODELS = {"gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro",
-                   "llama-3.3-70b-versatile", "llama3-8b-8192"}
+                   "openai/gpt-oss-120b", "openai/gpt-oss-20b"}
 _NAME_RE  = re.compile(r'^[A-Za-zÀ-ÿ0-9 _-]{1,32}$')
 _COLOR_RE = re.compile(r'^#[0-9A-Fa-f]{6}$')
 
@@ -449,7 +449,7 @@ async def ecc_chat(req: Request, user: str = Depends(verify_auth)):
                 msgs.append({"role": h.get("role", "user"), "content": h.get("text", "")})
             msgs.append({"role": "user", "content": message})
             r = _groq.chat.completions.create(
-                model="llama-3.3-70b-versatile", messages=msgs, max_tokens=2048
+                model="openai/gpt-oss-120b", messages=msgs, max_tokens=2048
             )
             reply = r.choices[0].message.content
         except Exception as _e2:
@@ -820,7 +820,7 @@ Inclure : salutation, résumé besoin, estimation, 2-3 questions, CTA audit 30mi
     if not corps_html and groq_key:
         try:
             import requests as _r
-            payload = {"model": "llama-3.3-70b-versatile", "messages": [
+            payload = {"model": "openai/gpt-oss-120b", "messages": [
                 {"role": "system", "content": "Tu es DEMBA, agent devis WULIX. Rédige des emails professionnels et directs."},
                 {"role": "user", "content": f"Email de réponse (HTML) pour : {nom}, {type_projet}, budget {budget}, description: {description[:300]}. Tarif: {tarif['prix']}."}
             ], "max_tokens": 600}
@@ -1247,7 +1247,7 @@ async def ws_endpoint(websocket: WebSocket, token: str = Query(default="")):
                 return resp.text.strip()
             elif groq_client:
                 resp = await asyncio.get_event_loop().run_in_executor(None, lambda: groq_client.chat.completions.create(
-                    model="llama-3.3-70b-versatile",
+                    model="openai/gpt-oss-120b",
                     messages=[{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_text}],
                     max_tokens=512, temperature=0.7
                 ))
