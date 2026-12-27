@@ -426,7 +426,7 @@
     const lbCtr=document.getElementById('lb-counter');
     let cur=0;
     function allImgs(){return Array.from(document.querySelectorAll('.galerie-item img'));}
-    function show(i){const a=allImgs();cur=(i+a.length)%a.length;lbImg.src=a[cur].src;lbImg.alt=a[cur].alt;lbCtr.textContent=(cur+1)+' / '+a.length;}
+    function show(i){const a=allImgs();cur=(i+a.length)%a.length;lbImg.src=a[cur].dataset.full||a[cur].src;lbImg.alt=a[cur].alt;lbCtr.textContent=(cur+1)+' / '+a.length;}
     function open(i){show(i);lb.classList.add('lb-open');document.body.style.overflow='hidden';}
     function close(){lb.classList.remove('lb-open');document.body.style.overflow='';}
     document.querySelector('.galerie-grid').addEventListener('click',e=>{
@@ -449,7 +449,7 @@
   fetch('/data/galerie.json').then(r=>r.json()).then(({photos})=>{
     const grid=document.querySelector('.galerie-grid');
     if(!photos||!photos.length)return;
-    grid.replaceChildren(...photos.map(p=>{const d=document.createElement('div');d.className='galerie-item';const img=document.createElement('img');img.src=p.src;img.alt=p.alt;img.loading='lazy';const o=document.createElement('div');o.className='galerie-overlay';d.append(img,o);return d;}));
+    grid.replaceChildren(...photos.map(p=>{const d=document.createElement('div');d.className='galerie-item';const img=document.createElement('img');img.dataset.full=p.src;img.src=p.src.endsWith('.jpg')?p.src.replace('assets/images/','assets/images/thumbs/'):p.src;img.alt=p.alt;img.loading='lazy';const o=document.createElement('div');o.className='galerie-overlay';d.append(img,o);return d;}));
   }).catch(()=>{});
   </script>
 </body>
