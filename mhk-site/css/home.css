@@ -292,7 +292,7 @@
 .about-badge-float {
   position: absolute;
   bottom: -20px; right: -20px;
-  background: var(--cyan);
+  background: var(--cyan-btn);
   color: var(--white);
   padding: 16px 24px;
   border-radius: var(--radius);
@@ -343,7 +343,7 @@
   color: var(--gray-dark);
 }
 .prof-info {
-  background: var(--cyan);
+  background: var(--cyan-btn);
   padding: 16px 20px;
   display: flex;
   align-items: center;

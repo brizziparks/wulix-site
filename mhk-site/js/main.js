@@ -4,6 +4,18 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
+  // ── Lien d'évitement (clavier) : saute le menu vers le contenu ──
+  const firstBlock = document.getElementById('navbar')?.nextElementSibling;
+  if (firstBlock) {
+    firstBlock.id = firstBlock.id || 'contenu';
+    firstBlock.setAttribute('tabindex', '-1');
+    const skip = document.createElement('a');
+    skip.className = 'skip-link';
+    skip.href = '#' + firstBlock.id;
+    skip.textContent = 'Aller au contenu';
+    document.body.prepend(skip);
+  }
+
   // ── Navbar scroll effect ──
   const navbar = document.getElementById('navbar');
   const scrollTop = document.getElementById('scrollTop');

@@ -9,13 +9,14 @@
   --bg:        #07090f;
   --bg-2:      #0c1220;
   --bg-3:      #141e30;
-  --cyan:      #1d7dd4;
+  --cyan:      #4db8ff; /* texte/bordures sur fond sombre (contraste >= 4.5) */
+  --cyan-btn:  #1a77cc; /* fond des boutons avec texte blanc (contraste 4.6) */
   --cyan-dark: #155fa0;
   --lime:      #4db8ff;
-  --teal:      #0d47a1;
+  --teal:      #4db8ff;
   --white:     #ffffff;
   --gray:      #8899b4;
-  --gray-dark: #3a4a60;
+  --gray-dark: #7a8aa3;
   --gradient:  linear-gradient(135deg, #1d7dd4, #0d47a1);
   --gradient-h:linear-gradient(90deg,  #4db8ff, #1d7dd4);
   --font-main: 'Inter', 'Segoe UI', sans-serif;
@@ -100,7 +101,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   background: rgba(29,125,212,0.12);
 }
 .nav-cta {
-  background: var(--cyan) !important;
+  background: var(--cyan-btn) !important;
   color: var(--white) !important;
   border-radius: 50px !important;
   padding: 12px 20px !important;
@@ -333,7 +334,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   transition: all var(--transition);
 }
 .btn-primary {
-  background: var(--cyan);
+  background: var(--cyan-btn);
   color: var(--white);
 }
 .btn-primary:hover {
@@ -356,7 +357,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   background: transparent;
 }
 .btn-outline:hover {
-  background: var(--cyan);
+  background: var(--cyan-btn);
   color: var(--white);
   transform: translateY(-2px);
 }
@@ -431,7 +432,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   position: fixed;
   bottom: 28px; right: 28px;
   width: 46px; height: 46px;
-  background: var(--cyan);
+  background: var(--cyan-btn);
   color: var(--white);
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
@@ -567,4 +568,22 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-size: 200px 200px;
   background-repeat: repeat;
+}
+
+/* ============================================
+   ACCESSIBILITÉ : focus clavier, lien d'évitement, animations réduites
+   ============================================ */
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 10000;
+  background: var(--cyan-btn); color: var(--white); padding: 12px 18px;
+  border-radius: 8px; font-weight: 700; text-decoration: none;
+  transform: translateY(-150%);
+}
+.skip-link:focus { transform: none; }
+[tabindex="-1"]:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .rv, .rvL, .rvR, .rvS { opacity: 1 !important; transform: none !important; }
+  .marquee-track { animation: none !important; }
 }
