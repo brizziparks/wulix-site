@@ -349,6 +349,7 @@
   align-items: center;
   justify-content: space-between;
 }
+.prof-info .tag { color: var(--white); border-color: rgba(255,255,255,0.6); background: rgba(0,0,0,0.18); }
 .prof-info h4 {
   font-family: var(--font-display);
   font-weight: 900;
