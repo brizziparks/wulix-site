@@ -19,105 +19,15 @@
   <style>
 
     /* ── HERO BITG ── */
-    .bitg-hero {
-      min-height: 100vh;
-      background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      padding-top: var(--nav-h);
-    }
-    .bitg-hero-bg {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      background-image: url('assets/images/IMG_8556-A.jpg');
-      filter: brightness(0.35);
-    }
-    .bitg-hero-lines {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%);
-    }
-    .bitg-hero-content {
-      position: relative;
-      z-index: 2;
-      max-width: 900px;
-      padding: 0 24px 100px;
-    }
-    .bitg-logo-wrap {
-      margin-bottom: 40px;
-    }
-    .bitg-logo-wrap img {
-      max-width: 480px;
-      width: 100%;
-      margin: 0 auto;
-      filter: drop-shadow(0 0 40px rgba(77,184,255,0.4));
-    }
-    .bitg-year {
-      font-family: var(--font-display);
-      font-size: clamp(5rem, 15vw, 12rem);
-      font-weight: 900;
-      line-height: 0.85;
-      letter-spacing: -4px;
-      background: var(--gradient-h);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      display: block;
-      margin-bottom: 24px;
-    }
-    .bitg-tagline {
-      font-family: var(--font-display);
-      font-size: clamp(1rem, 2.5vw, 1.4rem);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 6px;
-      color: var(--white);
-      margin-bottom: 16px;
-    }
-    .bitg-sub {
-      color: var(--gray);
-      font-size: 1rem;
-      max-width: 520px;
-      margin: 0 auto 48px;
-      line-height: 1.8;
-    }
-    .bitg-hero-actions {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .bitg-scroll {
-      position: absolute;
-      bottom: 32px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      color: var(--gray);
-      font-size: 0.75rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      z-index: 2;
-    }
-    .bitg-scroll-line {
-      width: 1px;
-      height: 48px;
-      background: linear-gradient(to bottom, var(--gray), transparent);
-      animation: scrollPulse 2s ease-in-out infinite;
-    }
-    @keyframes scrollPulse {
-      0%, 100% { opacity: 0.3; transform: scaleY(1); }
-      50% { opacity: 1; transform: scaleY(1.2); }
+    .bitg-hero { background:#000; padding-top:var(--nav-h); }
+    /* Visuel 2000x1124 : entier à l'écran, bouton sous le texte (coin droit bas) */
+    .bitg-landing { position:relative; width:min(100%, calc((100vh - var(--nav-h)) * 2000 / 1124)); margin:0 auto; }
+    .bitg-landing img { display:block; width:100%; height:auto; }
+    .bitg-landing-btn { position:absolute; left:72%; top:86%; translate:-50% -50%; font-size:clamp(.85rem, 1.4vw, 1.2rem); white-space:nowrap; }
+    @media (max-width:768px) {
+      .bitg-landing { width:100%; text-align:center; }
+      .bitg-intro { grid-template-columns:1fr !important; }
+      .bitg-landing-btn { position:static; display:inline-flex; translate:none; margin:12px 0 24px; }
     }
 
     /* ── INFOS ÉDITION ── */
@@ -498,27 +408,19 @@
 
   <!-- HERO -->
   <section class="bitg-hero">
-    <div class="bitg-hero-bg"></div>
-    <div class="bitg-hero-lines"></div>
-    <div class="bitg-hero-content animate-up">
+    <div class="bitg-landing">
       <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">B IN THE GAME — Battle de danse MHK à Bagneux</h1>
-      <div class="bitg-logo-wrap">
-        <img src="assets/images/logo-bitg-blanc.png" alt="B IN THE GAME" />
-      </div>
-      <span class="bitg-year" id="bitg-edition">9ème Édition</span>
-      <p class="bitg-sub" style="font-size:16px; color:rgba(255,255,255,0.85);">Depuis 2015, MHK réunit la jeune communauté de danseurs européens pour se rencontrer, se challenger et partager. Un battle unique — contrainte artistique tirée au sort, musique live, valeurs de transmission et d'inclusion.</p>
-    </div>
-    <div class="bitg-scroll">
-      <span>Découvrir</span>
-      <div class="bitg-scroll-line"></div>
+      <img src="assets/images/bitg-landing-2027.webp" width="2000" height="1124" alt="9ème édition : B IN THE GAME is back, les 20 et 21 février 2027 à Bagneux (92), Île-de-France. Battle all style, 1 vs 1 et 3 vs 3. ALL Styles, ALL Voices, ONE Game." />
+      <a href="https://www.helloasso.com/beta/associations/association-mille-horizons/evenements/b-in-the-game-9e-edition-2027" class="btn btn-gradient bitg-landing-btn" id="bitg-btn-inscription3" target="_blank" rel="noopener">S'inscrire au battle</a>
     </div>
   </section>
 
   <!-- INTRO / LANDING TEXT -->
   <section style="padding:64px 20px 48px; background:var(--bg-dark,#07090F);">
-    <div style="max-width:1000px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:center;">
+    <div class="bitg-intro" style="max-width:1000px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:center;">
       <div>
         <p style="font-size:1.1rem; color:#fff; line-height:1.75; margin-bottom:16px;">Deux jours de battle pour les jeunes danseurs et danseuses. Viens défendre ton style sur la piste ou encourager les participants dans le public.</p>
+        <p style="font-size:1rem; color:#fff; line-height:1.75; margin-bottom:16px;">Depuis 2015, MHK réunit la jeune communauté de danseurs européens pour se rencontrer, se challenger et partager. Un battle unique — contrainte artistique tirée au sort, musique live, valeurs de transmission et d'inclusion.</p>
         <p style="font-size:1rem; color:#8892A4; line-height:1.75; margin-bottom:28px;" id="bitg-tagline">Les 20 et 21 février 2027, B IN THE GAME revient à Bagneux pour deux jours de battles de danse all styles. Cette 9e édition réunit des danseuses et danseurs de 8 à 25 ans autour de deux formats, le 1 vs 1 en solo et le 3 vs 3 en équipe. L'entrée spectateur est gratuite le samedi. Réservations en ligne.</p>
         <a href="https://www.helloasso.com/beta/associations/association-mille-horizons/evenements/b-in-the-game-9e-edition-2027" class="btn btn-gradient" id="bitg-btn-inscription2" target="_blank" rel="noopener">Je prends ma place</a>
       </div>
@@ -796,7 +698,7 @@
       set('bitg-prix-danseur',d.prix_danseur);
       set('bitg-prix-public',d.prix_public);
       if(d.youtube){const yt=document.querySelector('a[href*="youtube"]');if(yt){try{const u=new URL(d.youtube);if(u.protocol==='https:')yt.href=d.youtube;}catch(_){}}}
-      if(d.lien_inscription){try{const u=new URL(d.lien_inscription);if(u.protocol==='https:'){['bitg-btn-inscription','bitg-btn-inscription2'].forEach(id=>{const el=document.getElementById(id);if(el)el.href=d.lien_inscription;});}}catch(_){}}
+      if(d.lien_inscription){try{const u=new URL(d.lien_inscription);if(u.protocol==='https:'){['bitg-btn-inscription','bitg-btn-inscription2','bitg-btn-inscription3'].forEach(id=>{const el=document.getElementById(id);if(el)el.href=d.lien_inscription;});}}catch(_){}}
       if(d.documents&&d.documents.length){const sec=document.getElementById('documents-officiels');const grid=document.getElementById('bitg-docs-grid');if(sec&&grid){sec.style.display='';d.documents.forEach(doc=>{const a=document.createElement('a');let p;try{p=new URL(doc.fichier,location.origin);}catch(_){return;}if(p.origin!==location.origin||!/\.pdf$/i.test(p.pathname)||!p.pathname.startsWith('/assets/'))return;a.href=p.href;a.download='';a.rel='noopener';a.style.cssText='display:flex;align-items:center;gap:12px;padding:16px;background:#111827;border:1px solid #1e2a3a;border-radius:8px;color:#fff;text-decoration:none;';const icon=document.createElement('span');icon.textContent='📄';icon.style.fontSize='1.5rem';const title=document.createElement('span');title.textContent=doc.titre||'Document';a.appendChild(icon);a.appendChild(title);grid.appendChild(a);});}}
     }).catch(()=>{});
   </script>
