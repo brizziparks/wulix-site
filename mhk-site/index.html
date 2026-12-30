@@ -417,6 +417,34 @@
     if(n&&s.nb_niveaux)n.textContent=s.nb_niveaux;
   }).catch(()=>{});
   </script>
+  <!-- Écran d'appel B IN THE GAME : une fois par visite, 8 s, jusqu'à l'événement. -->
+  <style>
+    #appel { margin:auto; padding:0; border:0; background:#000; width:min(94vw, 1100px, calc(78vh * 2000 / 1124)); max-width:none; border-radius:12px; overflow:hidden; text-align:center; }
+    #appel::backdrop { background:rgba(0,0,0,.88); }
+    #appel img { display:block; width:100%; height:auto; }
+    #appel .btn { margin:14px 8px; }
+    #appel-fermer { position:absolute; top:8px; right:8px; width:44px; height:44px; border:0; border-radius:50%; background:rgba(0,0,0,.7); color:#fff; font-size:1.4rem; cursor:pointer; }
+  </style>
+  <dialog id="appel" aria-label="B IN THE GAME, 20 et 21 février 2027">
+    <button type="button" id="appel-fermer" aria-label="Fermer">×</button>
+    <img data-src="assets/images/bitg-landing-2027.webp" width="2000" height="1124" alt="9ème édition : B IN THE GAME is back, les 20 et 21 février 2027 à Bagneux (92). Battle all style, 1 vs 1 et 3 vs 3." />
+    <a class="btn btn-gradient" href="https://www.helloasso.com/beta/associations/association-mille-horizons/evenements/b-in-the-game-9e-edition-2027" target="_blank" rel="noopener">S'inscrire au battle</a>
+  </dialog>
+  <script>
+  (function(){
+    const d=document.getElementById('appel');
+    if(!d.showModal || Date.now()>new Date('2027-02-22T00:00:00+01:00')) return;
+    try{ if(sessionStorage.getItem('appelVu')) return; sessionStorage.setItem('appelVu','1'); }catch(e){}
+    const img=d.querySelector('img');
+    img.onload=()=>{
+      d.showModal();
+      const t=setTimeout(()=>d.close(),8000);
+      d.addEventListener('close',()=>clearTimeout(t));
+    };
+    img.src=img.dataset.src;
+    d.addEventListener('click',e=>{ if(e.target===d || e.target.closest('a,button')) d.close(); });
+  })();
+  </script>
 </body>
 </html>
 
